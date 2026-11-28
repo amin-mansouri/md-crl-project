@@ -77,8 +77,6 @@ thead { border-top: 2px solid var(--leaf); }
 th { font-weight: 640; }
 td, .metric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 pre { margin: 0; padding: .8rem 0; font: .79rem/1.58 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.footer { border-top: 1px solid var(--rule); }
-.footer .shell { padding: 1.15rem 0 1.5rem; font: .81rem/1.55 var(--sans); color: var(--muted); }
 
 @media (max-width: 53rem) {
   .shell { width: min(48rem, 100% - 2.5rem); }
