@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learning stable latent factors from unpaired, unlabeled data across domains. The AISTATS 2024 paper, theory, experiments, and code.">
+  <meta property="og:title" content="Multi-Domain Causal Representation Learning via Weak Distributional Invariances">
+  <meta property="og:description" content="Identifying stable latent factors from distributional invariances across domains. AISTATS 2024.">
+  <meta property="og:image" content="https://amin-mansouri.github.io/md-crl-project/assets/mila-social.png">
+  <meta property="og:image:alt" content="Mila — Quebec AI Institute">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://amin-mansouri.github.io/md-crl-project/">
+  <link rel="icon" type="image/png" href="assets/mila-icon.png">
+  <link rel="apple-touch-icon" href="assets/mila-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Multi-Domain Causal Representation Learning via Weak Distributional Invariances | AISTATS 2024</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell">
+      <a class="logo" href="https://mila.quebec/en"><img src="assets/mila-logo.svg" width="69" height="20" alt="Mila"></a>
+      <nav aria-label="On this page"><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <header class="hero">
+      <p class="venue">International Conference on Artificial Intelligence and Statistics · 2024</p>
+      <h1>Multi-Domain Causal Representation Learning via Weak Distributional Invariances</h1>
+      <p class="authors">
+        <span>Kartik Ahuja<sup>1,†</sup>,</span>
+        <span><a href="https://amin-mansouri.github.io/">Amin Mansouri</a><sup>2,†</sup>,</span>
+        <span>Yixin Wang<sup>3</sup></span>
+      </p>
+      <p class="affiliations">
+        <span><sup>1</sup> FAIR at Meta</span> · <span><sup>2</sup> Mila – Quebec AI Institute</span> · <span><sup>3</sup> University of Michigan</span><br>
+        <span><sup>†</sup> Equal contribution</span>
+      </p>
+      <nav class="actions" aria-label="Research resources">
+        <a href="https://proceedings.mlr.press/v238/ahuja24a.html">Paper</a>
+        <a href="https://github.com/facebookresearch/MD-CRL">Code</a>
+      </nav>
+    </header>
+
+    <article>
+      <section id="motivation" class="opening">
+        <h2>Learning what stays stable across domains</h2>
+        <p>When observations come from several environments, some factors keep their meaning and distribution while others shift. A set of handwritten characters can retain the same letter styles even when the palette changes. A useful representation for studying the styles should preserve them without tying them to colors specific to the training domain.</p>
+        <p>One way to learn this separation would be to pair observations of the same letter before and after a color change. Multi-domain datasets may only tell us which examples came from which environment. The question is whether statistical regularities across groups can identify the stable factors from such unpaired observations.</p>
+        <figure>
+          <div class="plate" style="--figure-width: 31rem"><img src="assets/alphabet-domains.png" width="712" height="436" alt="Two sets of the same four handwritten letter styles. The first set uses blue, pink, purple, and orange, and the second uses white, teal, yellow, and red."></div>
+          <figcaption><strong>Stable styles, shifting colors.</strong> The letter styles have the same distribution across domains. The color palette changes (paper Figure 1).</figcaption>
+        </figure>
+        <p>Formally, domain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span> generates a latent vector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mi>S</mi></msub><mo separator="true">,</mo><msub><mi>z</mi><mi>U</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">z=(z_S,z_U)</annotation></semantics></math></span> and observes it through a common injective mixing function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span>. The stable coordinates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> share some property across domains, such as the endpoints of their marginal support. The unstable coordinates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math></span> vary across domains.</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mo>∼</mo><msubsup><mi>P</mi><mi>Z</mi><mrow><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mspace width="2em"/><mi>x</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mi>z</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mi>S</mi></msub><mo separator="true">,</mo><msub><mi>z</mi><mi>U</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">z\sim P_Z^{(e)},\qquad x=g(z),\qquad z=(z_S,z_U).</annotation></semantics></math></span></div>
+        <p>The aim is to recover a representation of the stable block from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span> using the domain labels. Without further restrictions, many invertible changes of latent coordinates reconstruct the same observations, including transformations that combine stable and unstable factors.</p>
+      </section>
+
+      <section id="method">
+        <h2>Invariance-constrained reconstruction</h2>
+        <p>We fit an encoder <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span> and decoder <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> with a reconstruction objective, and designate a subset <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>S</mi><mo stretchy="true">^</mo></mover></mrow><annotation encoding="application/x-tex">\widehat S</annotation></semantics></math></span> of learned coordinates for an invariance constraint. The other coordinates can encode the remaining variation needed to reconstruct the input.</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo stretchy="false">(</mo><mi>f</mi><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="double-struck">E</mi><mtext> ⁣</mtext><mrow><mo fence="true">[</mo><msubsup><mrow><mo fence="true">∥</mo><mi>v</mi><mo>−</mo><mi>h</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo fence="true">∥</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo fence="true">]</mo></mrow><mo>+</mo><mi>λ</mi><mtext> </mtext><mi mathvariant="script">R</mi><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>v</mi><msub><mo stretchy="false">)</mo><mover accent="true"><mi>S</mi><mo stretchy="true">^</mo></mover></msub><mo separator="true">,</mo><mi>e</mi><mo fence="true">)</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\mathcal{L}(f,h)=\mathbb E\!\left[\left\|v-h(f(v))\right\|_2^2\right]+\lambda\,\mathcal{R}\!\left(f(v)_{\widehat S},e\right).</annotation></semantics></math></span></div>
+        <p>For the nonlinear and image experiments, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span> is the representation learned by a first, reconstruction-only autoencoder. For linear mixing, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">v=x</annotation></semantics></math></span>. We compare two alignment penalties and their combination.</p>
+
+        <h3>Min-Max and maximum mean discrepancy</h3>
+        <p><strong>Min-Max</strong> penalizes differences across domains in the estimated lower and upper endpoints of each selected coordinate. It allows the density within those endpoints to differ. For a learned coordinate with support <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="script">Z</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">\mathcal Z_i^{(e)}</annotation></semantics></math></span> in domain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span>, the ideal constraint is</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>inf</mi><mo>⁡</mo><msubsup><mi mathvariant="script">Z</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><mi>inf</mi><mo>⁡</mo><msubsup><mi mathvariant="script">Z</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mspace width="2em"/><mi>sup</mi><mo>⁡</mo><msubsup><mi mathvariant="script">Z</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><mi>sup</mi><mo>⁡</mo><msubsup><mi mathvariant="script">Z</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow></msubsup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\inf\mathcal Z_i^{(e)}=\inf\mathcal Z_i^{(e&#x27;)},\qquad\sup\mathcal Z_i^{(e)}=\sup\mathcal Z_i^{(e&#x27;)}.</annotation></semantics></math></span></div>
+        <p><strong>Maximum mean discrepancy (MMD)</strong> compares the joint distributions of the selected coordinates across domains in kernel feature space.</p>
+        <figure>
+          <div class="plate" style="--figure-width: 34rem"><a class="figure-link" href="assets/support-invariance.pdf" aria-label="Open the original support invariance diagram as a PDF"><img src="assets/support-invariance.png" width="1535" height="654" loading="lazy" alt="Two domains have the same horizontal range and different vertical ranges. A diagonal projection has different extrema across domains. A horizontal projection has identical extrema."></a></div>
+          <figcaption><strong>How a shift can expose mixing.</strong> The horizontal factor has the same range in both domains. The vertical factor changes sufficiently to move the maximum of a projection that uses both dimensions (paper Figure 2).</figcaption>
+        </figure>
+
+        <h3>What can be identified?</h3>
+        <p>Under polynomial mixing and a compatible decoder, exact reconstruction identifies the full vector up to an invertible affine transformation. Under the paper’s additional invariance and domain-variability conditions, the stable outputs depend only on the stable inputs.</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>z</mi><mo stretchy="true">^</mo></mover><mover accent="true"><mi>S</mi><mo stretchy="true">^</mo></mover></msub><mo>=</mo><mi>D</mi><msub><mi>z</mi><mi>S</mi></msub><mo>+</mo><mi>b</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\widehat z_{\widehat S}=D z_S + b.</annotation></semantics></math></span></div>
+        <p>Block identification allows the stable coordinates to mix with each other. The paper studies imperfect interventions that can affect several nodes, and also gives results for domain shifts without a fixed causal graph. For more general nonlinear mixing, sufficiently rich shifts can rule out a specified family of maps that mix stable and unstable factors.</p>
+      </section>
+
+      <section id="results">
+        <h2>Experiments</h2>
+        <p>We evaluate linear and polynomial mixtures, rendered ball images, and colored MNIST. The experiments cover independently generated factors and dynamic structural causal models, in which the dependence between factors can change between samples.</p>
+        <figure>
+          <div class="plate"><img src="assets/dynamic-scm.png" width="1216" height="496" loading="lazy" alt="A synthetic scene has two balls. One causal diagram has arrows from coordinates of the first ball to coordinates of the second. Another has no arrows."></div>
+          <figcaption><strong>Rendered balls and dynamic dependencies.</strong> One ball has a fixed sampling region across domains. The other ball’s region varies. In the dynamic setting, the two positions can be dependent for some scenes and independent for others (paper Figure 3).</figcaption>
+        </figure>
+
+        <h3>Separation improves with more domains</h3>
+        <p>We fit two linear probes on the predicted stable block. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>S</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">R_S^2</annotation></semantics></math></span> measures how well it predicts true stable factors. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>U</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">R_U^2</annotation></semantics></math></span> measures how much of the unstable factors can still be recovered from that same block.</p>
+        <div class="table-scroll">
+          <table aria-label="Stable and unstable factor R squared with two and sixteen domains">
+            <thead><tr><th scope="col">Observation model</th><th class="metric" scope="col">2 domains</th><th class="metric" scope="col">16 domains</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Linear mixing</th><td>0.33 / 0.46</td><td>0.97 / 0.04</td></tr>
+              <tr><th scope="row">Polynomial mixing</th><td>0.58 / 0.07</td><td>0.95 / 0.01</td></tr>
+              <tr><th scope="row">Rendered balls</th><td>0.73 / 0.35</td><td>0.82 / 0.20</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Stable R² / unstable R², reported means from Table 6. The runs use dynamic causal models and the combined MMD and Min-Max penalty.</p>
+
+        <h3>Separating digit identity and color</h3>
+        <p>Colored MNIST tests for separation when we can label digit identity for evaluation but cannot observe the underlying factors that describe its style. In the reported domain sweep, digit classification from the stable block stays near 74% as the number of domains rises from 2 to 16, while color R² drops from 0.73 to 0.28. In the dynamic MNIST setting with 16 domains, MMD alone gives 75% digit accuracy and color R² of 0.65. Combining it with Min-Max gives 72% digit accuracy and color R² of 0.31.</p>
+        <p>The empirical separation is measured on controlled shifts using these probes. The identifiability results give conditions on the domain variability and mixing map under which the stable block can be recovered.</p>
+      </section>
+
+      <section id="citation">
+        <h2>Citation</h2>
+        <pre><code>@inproceedings{pmlr-v238-ahuja24a,
+  title = {Multi-Domain Causal Representation Learning via Weak Distributional Invariances},
+  author = {Ahuja, Kartik and Mansouri, Amin and Wang, Yixin},
+  booktitle = {Proceedings of the 27th International Conference on Artificial Intelligence and Statistics},
+  series = {Proceedings of Machine Learning Research},
+  volume = {238},
+  pages = {865--873},
+  publisher = {PMLR},
+  year = {2024},
+  url = {https://proceedings.mlr.press/v238/ahuja24a.html}
+}</code></pre>
+      </section>
+    </article>
+  </main>
+  <footer class="footer"><div class="shell">Figures from the authors’ AISTATS 2024 paper. <a href="https://amin-mansouri.github.io/#research">Amin Mansouri’s research</a></div></footer>
+</body>
+</html>
